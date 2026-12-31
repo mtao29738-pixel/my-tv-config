@@ -1,0 +1,40 @@
+name: 每天检测影视源
+
+on:
+  schedule:
+    - cron: '0 22 * * *'        # UTC 22:00 = 北京时间 06:00
+  workflow_dispatch:            # 也可以在 Actions 页面手动点运行
+  push:
+    paths:
+      - 'looklook-harmony-v2.json'
+      - 'check_sources.py'
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 检测源并更新配置
+        run: python check_sources.py
+
+      - name: 提交改动
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add looklook-harmony-v2.json source-state.json report.md history.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "没有变化，跳过提交"
+          else
+            git commit -m "自动体检：更新影视源配置"
+            git push
+          fi
