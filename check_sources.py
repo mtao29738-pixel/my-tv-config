@@ -10,7 +10,7 @@
 import json, os, socket, ssl, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-CONFIG   = "looklook-harmony.json"
+CONFIG   = "looklook-harmony-v2.json"
 STATE    = "source-state.json"
 REPORT   = "report.md"
 HISTORY  = "history.md"
